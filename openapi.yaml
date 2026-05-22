@@ -1,0 +1,190 @@
+openapi: 3.0.3
+info:
+  title: Dep Health EOL API
+  version: 1.0.0
+  description: |
+    API para gerar relatório de fim de vida (EOL) a partir de um SBOM CycloneDX.
+    O input pode ser o próprio JSON do SBOM ou um arquivo enviado via multipart/form-data.
+servers:
+  - url: http://localhost:3000
+    description: Servidor local de desenvolvimento
+paths:
+  /eol-report:
+    post:
+      summary: Gera relatório EOL a partir de um SBOM CycloneDX
+      operationId: generateEolReport
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateEolReportRequest'
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                sbomFile:
+                  type: string
+                  format: binary
+              required:
+                - sbomFile
+      responses:
+        '200':
+          description: Relatório EOL gerado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EolReport'
+        '400':
+          description: Requisição inválida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Erro interno do servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    GenerateEolReportRequest:
+      type: object
+      properties:
+        sbom:
+          type: object
+          description: CycloneDX SBOM em formato JSON
+          additionalProperties: true
+      required:
+        - sbom
+    EolReport:
+      type: object
+      properties:
+        generatedAt:
+          type: string
+          format: date-time
+        project:
+          type: object
+          properties:
+            name:
+              type: string
+            path:
+              type: string
+        sources:
+          type: object
+          properties:
+            sbom:
+              type: array
+              items:
+                type: string
+        summary:
+          $ref: '#/components/schemas/ReportSummary'
+        components:
+          type: array
+          items:
+            $ref: '#/components/schemas/EolComponent'
+    ReportSummary:
+      type: object
+      properties:
+        total:
+          type: integer
+        eolReached:
+          type: integer
+        supported:
+          type: integer
+        notApplicable:
+          type: integer
+        notTracked:
+          type: integer
+        errors:
+          type: integer
+        deprecated:
+          type: integer
+        byEcosystem:
+          type: object
+          additionalProperties:
+            type: integer
+        byPackageStatus:
+          type: object
+          additionalProperties:
+            type: integer
+    EolComponent:
+      type: object
+      properties:
+        name:
+          type: string
+        version:
+          type: string
+          nullable: true
+        range:
+          type: string
+          nullable: true
+        ecosystem:
+          type: string
+        type:
+          type: string
+        source:
+          type: string
+          nullable: true
+        purl:
+          type: string
+          nullable: true
+        direct:
+          type: boolean
+        registry:
+          $ref: '#/components/schemas/RegistryMetadata'
+        eol:
+          $ref: '#/components/schemas/EolMetadata'
+        packageStatus:
+          type: string
+        health:
+          type: string
+    RegistryMetadata:
+      type: object
+      properties:
+        latest:
+          type: string
+          nullable: true
+        deprecated:
+          type: boolean
+          nullable: true
+        publishedAt:
+          type: string
+          nullable: true
+        latestPublishedAt:
+          type: string
+          nullable: true
+        note:
+          type: string
+          nullable: true
+    EolMetadata:
+      type: object
+      properties:
+        product:
+          type: string
+          nullable: true
+        cycle:
+          type: string
+          nullable: true
+        status:
+          type: string
+        eol:
+          type: string
+          nullable: true
+        latest:
+          type: string
+          nullable: true
+        latestReleaseDate:
+          type: string
+          nullable: true
+        note:
+          type: string
+          nullable: true
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string

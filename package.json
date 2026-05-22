@@ -1,0 +1,21 @@
+{
+  "name": "dep-health",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "check:eol": "node check-eol.js",
+    "start:docs": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "axios": "^1.16.1",
+    "express": "^4.18.4",
+    "swagger-ui-express": "^5.0.1",
+    "yaml": "^2.3.1"
+  }
+}
